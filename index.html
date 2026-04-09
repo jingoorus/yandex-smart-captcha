@@ -1,0 +1,35 @@
+<!DOCTYPE>
+<html>
+    <head>
+    </head>
+    <body>
+    <!--Yandex SmartCaptcha-->
+        <script src="yacaptcha.js"></script>
+        <script src="https://smartcaptcha.cloud.yandex.ru/captcha.js?render=onload&onload=yaCaptchaOnLoad" defer></script>
+        <div id="yandex-smart-captcha"></div>
+
+        <script>
+            (() => {
+                window.yaCaptchaOnLoad = () => {
+                    new YaCaptcha('yandex-smart-captcha', 'YANDEX_CAPTCHA_KEY')
+                }
+            })();
+        </script>
+        <!--Yandex SmartCaptcha END-->
+        
+        <script>
+            function submitform(form) {
+		        var formData = new FormData(form)
+		        
+		        YaCaptcha.validate((token) => {
+			        formData.append('ya_captcha',token);
+
+			        $.ajax({
+				        data: formData
+			        });
+
+		        });		
+	        }
+        </script>
+    </body>
+</html>
