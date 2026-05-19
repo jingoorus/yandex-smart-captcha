@@ -17,59 +17,59 @@ class YaCaptcha
 
         window[YaCaptcha._defaultWidgetPropertyName] = YaCaptcha._captchas[selector]//Последняя (или единственная) запишется в свойство window
     }
-}
 
-YaCaptcha._captchas = []//статическое, "приватное" свойство
+    static _captchas = []
 
-YaCaptcha._defaultWidgetPropertyName = 'yaCaptchaWidgetId'
+    static _defaultWidgetPropertyName = 'yaCaptchaWidgetId'
 
-YaCaptcha.validate = function(cb, widgetId)//Статический метод
-{
-    if (!window.smartCaptcha) {
+    static validate(cb, widgetId)//Статический метод
+    {
+        if (!window.smartCaptcha) {
 
-        return false
+            return false
+        }
+
+        if (typeof widgetId == 'undefined') {
+
+            widgetId = window[this._defaultWidgetPropertyName]
+        }
+
+        const smartCaptchaEventUnSubscribe = window.smartCaptcha.subscribe(widgetId, 'success', (token) => {
+
+            cb(token)
+
+            window.smartCaptcha.reset()
+
+            smartCaptchaEventUnSubscribe()
+        })
+
+        window.smartCaptcha.execute()
+
+        return true
     }
 
-    if (typeof widgetId == 'undefined') {
+    static getResponse (widgetId)
+    {
+        if (!window.smartCaptcha) {
 
-        widgetId = window[this._defaultWidgetPropertyName]
+            return false
+        }
+
+        if (typeof widgetId == 'undefined') {
+
+            widgetId = window[this._defaultWidgetPropertyName]
+        }
+
+        return window.smartCaptcha.getResponse(widgetId)
     }
 
-    const smartCaptchaEventUnSubscribe = window.smartCaptcha.subscribe(widgetId, 'success', (token) => {
-
-        cb(token)
-
-        window.smartCaptcha.reset()
-
-        smartCaptchaEventUnSubscribe()
-    })
-
-    window.smartCaptcha.execute()
-
-    return true
-}
-
-YaCaptcha.getResponse = function(widgetId)
-{
-    if (!window.smartCaptcha) {
-
-        return false
+    static getCaptchas()
+    {
+        return this._captchas
     }
 
-    if (typeof widgetId == 'undefined') {
-
-        widgetId = window[this._defaultWidgetPropertyName]
+    static getWidgetId(selector)
+    {
+        return this._captchas[selector]
     }
-
-    return window.smartCaptcha.getResponse(widgetId)
-}
-
-YaCaptcha.getCaptchas = function()
-{
-    return this._captchas
-}
-
-YaCaptcha.getWidgetId = function(selector)
-{
-    return this._captchas[selector]
 }
